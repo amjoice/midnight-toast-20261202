@@ -9,60 +9,74 @@ Standard library only; output is identical on every run.
 import os
 from pathlib import Path
 
-_TITLE = "Midnight Peanut-Butter Cup Toast"
-_BASE = (
+RECIPE_TITLE = "Midnight Peanut-Butter Cup Toast"
+RECIPE_BASE = (
     "1 thick slice white sandwich bread. "
     "Pantry (4): 2 Tbsp peanut butter, 2 tsp honey, "
     "1 tsp cocoa powder, 1 pinch flaky salt."
 )
-_STEP_TOAST = "1. Toast 2 minutes until deep golden with crisp edges."
-_STEP_SPREAD = (
+RECIPE_STEP_TOAST = "1. Toast 2 minutes until deep golden with crisp edges."
+RECIPE_STEP_SPREAD = (
     "2. Spread peanut butter edge to edge on the hot toast; "
     "it melts glossy into every pore."
 )
-_STEP_FINISH = (
+RECIPE_STEP_FINISH = (
     "3. Stir cocoa into honey to a smooth sauce; "
     "drizzle in zigzags and finish with flaky salt."
 )
-_CLOSER = (
+RECIPE_CLOSER = (
     "Shattering crust, molten salty-sweet chocolate-peanut center. "
     "Eat at once, over the sink."
 )
 
-_MIN_CHARS = 1
-_MAX_CHARS = 600
+RECIPE_PARTS = (
+    RECIPE_TITLE,
+    RECIPE_BASE,
+    RECIPE_STEP_TOAST,
+    RECIPE_STEP_SPREAD,
+    RECIPE_STEP_FINISH,
+    RECIPE_CLOSER,
+)
+
+MIN_CHARS = 1
+MAX_CHARS = 600
 
 
-def build_recipe() -> str:
-    lines = [_TITLE, _BASE, _STEP_TOAST, _STEP_SPREAD, _STEP_FINISH, _CLOSER]
-    return "\n".join(line.strip() for line in lines if line.strip())
+def assemble_recipe_text() -> str:
+    cleaned_parts = [part.strip() for part in RECIPE_PARTS if part.strip()]
+    return "\n".join(cleaned_parts)
 
 
-def check_recipe(text: str) -> None:
-    if not (_MIN_CHARS <= len(text) <= _MAX_CHARS):
-        raise ValueError(f"recipe length {len(text)} outside gate range")
-    if not text.strip():
+def validate_recipe_text(recipe_text: str) -> None:
+    text_length = len(recipe_text)
+    if not (MIN_CHARS <= text_length <= MAX_CHARS):
+        raise ValueError(f"recipe length {text_length} outside gate range")
+    if not recipe_text.strip():
         raise ValueError("recipe is only whitespace")
-    text.encode("utf-8")
+    recipe_text.encode("utf-8")
 
 
-def output_path() -> Path:
-    override = os.environ.get("ENTRY_OUTPUT_PATH", "").strip()
-    if override:
-        return Path(override)
+def resolve_output_path() -> Path:
+    override_value = os.environ.get("ENTRY_OUTPUT_PATH", "").strip()
+    if override_value:
+        return Path(override_value)
     return Path("/output/entry.txt")
 
 
-def main() -> None:
-    recipe = build_recipe()
-    check_recipe(recipe)
-    target = output_path()
+def write_recipe_text(recipe_text: str) -> None:
+    target_path = resolve_output_path()
     try:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(recipe, encoding="utf-8")
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        target_path.write_text(recipe_text, encoding="utf-8")
     except OSError:
-        fallback = Path("entry.txt")
-        fallback.write_text(recipe, encoding="utf-8")
+        fallback_path = Path("entry.txt")
+        fallback_path.write_text(recipe_text, encoding="utf-8")
+
+
+def main() -> None:
+    recipe_text = assemble_recipe_text()
+    validate_recipe_text(recipe_text)
+    write_recipe_text(recipe_text)
 
 
 if __name__ == "__main__":
